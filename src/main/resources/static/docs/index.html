@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BSB Docs</title>
+    <style>
+      :root {
+        color: #1a1a1a;
+        background: #f8fafc;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      }
+
+      .page {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #dbe3ef;
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+
+      h2 {
+        margin: 24px 0 8px;
+        font-size: 18px;
+      }
+
+      p,
+      li {
+        line-height: 1.6;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+
+      pre {
+        overflow: auto;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #dbe3ef;
+        border-radius: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+      }
+
+      th,
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .top-links {
+        display: flex;
+        gap: 12px;
+        margin: 0 0 24px;
+        flex-wrap: wrap;
+      }
+
+      a {
+        color: #2563eb;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .muted {
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="top-links">
+        <a href="/docs/index.adoc">Open AsciiDoc source</a>
+      </div>
+
+      <h1>BSB - Bullshit Blocker</h1>
+      <p class="muted">Domain reference and implementation notes for the browser extension.</p>
+
+      <h2>What is this app?</h2>
+      <p>Bullshit Blocker is a browser extension for content filtering. You create profiles as rulesets like <code>social-media-block</code> or <code>18+ block</code> that contain URL rules defining which sites are blocked or allowed.</p>
+      <p>You can have multiple profiles active at the same time.</p>
+      <p>If you want accountability, you can ask someone such as a parent, a friend, or an accountability partner to take control of a profile. Once they accept, they become the freezer and must approve any requests to unblock a site, edit a rule, or hand control back.</p>
+      <p>When you hit a blocked site, the extension redirects you somewhere else, for example <code>example.com</code>, and notifies your freezer.</p>
+
+      <h2>Entities</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Entity</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>User</code></td><td>The person using the app.</td></tr>
+          <tr><td><code>Profile</code></td><td>A named ruleset with matches, a freezer, and a redirect target.</td></tr>
+          <tr><td><code>Match</code></td><td>One URL rule inside a profile.</td></tr>
+          <tr><td><code>MatchType</code></td><td><code>BlackList</code> = blocked, <code>WhiteList</code> = allowed.</td></tr>
+          <tr><td><code>SetFreezer</code></td><td>Not used directly in code; <code>Profile.freezer</code> is used instead.</td></tr>
+          <tr><td><code>LogEntry</code></td><td>A history record for blocked sites and request/response activity.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Requests and responses</h2>
+      <p>The app models three request types: lock-set, unlock, and edit. A response either accepts or denies the request. Accepted changes are applied to the profile, denied changes are ignored.</p>
+
+      <h2>Runtime flow</h2>
+      <ul>
+        <li>The browser detects a blocked site.</li>
+        <li>The user gets redirected to <code>profile.redirect</code>.</li>
+        <li>The freezer gets notified.</li>
+        <li>A log entry is created.</li>
+      </ul>
+
+      <h2>Building the Project</h2>
+      <pre>mvn compile
+docker compose up --build</pre>
+      <p>The application is available at <code>http://localhost:8080</code>.</p>
+
+      <h2>PUML vs Implementation</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>In PUML</th>
+            <th>In code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Profile.frozen: Option&lt;SetFreezer&gt;</code></td><td><code>Profile.freezer: User</code></td></tr>
+          <tr><td><code>Profile.notify: List&lt;User&gt;</code></td><td>Dropped, only the freezer gets notified</td></tr>
+          <tr><td><code>SetFreezer</code> entity</td><td>Not used, replaced by the freezer field on <code>Profile</code></td></tr>
+          <tr><td><code>Match.regex: WebsiteBlock</code></td><td><code>Match.pattern: Pattern</code></td></tr>
+          <tr><td><code>Profile.id</code></td><td><code>@EmbeddedId ProfileId</code></td></tr>
+          <tr><td><code>Request</code> base</td><td>Adds <code>profile</code> and <code>decision</code></td></tr>
+          <tr><td><code>UnlockResponse.TimeLimit</code></td><td>Should become a real duration type</td></tr>
+          <tr><td><code>MatchType</code> enum values</td><td><code>BlackList</code> and <code>WhiteList</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Example run-through</h2>
+      <ol>
+        <li>Create a user in the app.</li>
+        <li>Create a profile with redirect <code>https://example.com</code>.</li>
+        <li>Add a blocked rule like <code>.*\.tiktok\.com</code>.</li>
+        <li>Open TikTok in the browser.</li>
+        <li>The extension redirects the page to the redirect target.</li>
+        <li>If the profile has a freezer, later rule changes become requests.</li>
+      </ol>
+
+      <h2>Notes for the demo</h2>
+      <ul>
+        <li>The extension popup is the normal entry point.</li>
+        <li>The docs page is a separate browser page, not embedded in the popup.</li>
+        <li>The docs source stays in AsciiDoc under <code>src/main/resources/static/docs/index.adoc</code>.</li>
+      </ul>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BSB - Profile')}"></head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <a class="back-link" th:href="@{/ext/profiles}">Back to profiles</a>
+
+    <h1>Profile #<span th:text="${profile.id.id()}">1</span></h1>
+
+    <div th:if="${requestSent}" class="notice-panel">
+        Request sent. The freezer has to approve this change before it is applied.
+    </div>
+
+    <div class="card">
+        <div>
+            <span class="label">Owner:</span>
+            <span th:text="${profile.user.username.username}">user</span>
+        </div>
+        <div>
+            <span class="label">Redirect:</span>
+            <span th:text="${profile.redirect ?: 'not set'}">example.com</span>
+        </div>
+        <div>
+            <span class="label">Freezer:</span>
+            <span th:text="${profile.freezer != null ? profile.freezer.username.username : 'none'}">none</span>
+        </div>
+    </div>
+
+    <section th:if="${profile.freezer == null}">
+        <h2>Redirect</h2>
+        <form class="form" th:action="@{/ext/profiles/{id}/redirect(id=${profile.id.id()})}" method="post">
+            <label for="redirect">Redirect URL</label>
+            <input id="redirect" name="redirect" type="text" th:value="${profile.redirect}" required>
+            <button class="button" type="submit">Save redirect</button>
+        </form>
+    </section>
+
+    <section th:if="${profile.freezer == null}">
+        <h2>Set Freezer</h2>
+        <div th:if="${freezerError != null}" class="error-panel" th:text="${freezerError}"></div>
+        <form class="form" th:action="@{/ext/profiles/{id}/freezer(id=${profile.id.id()})}" method="post">
+            <label for="freezerUsername">Freezer username</label>
+            <input
+                    id="freezerUsername"
+                    name="freezerUsername"
+                    type="text"
+                    placeholder="e.g. parent123"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required>
+            <button class="button" type="submit">Set freezer</button>
+        </form>
+    </section>
+
+    <h2>URL Rules</h2>
+    <div th:if="${#lists.isEmpty(profile.matches)}" class="empty-state">
+        No rules configured.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(profile.matches)}">
+        <thead>
+            <tr>
+                <th>Pattern</th>
+                <th>Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="match : ${profile.matches}">
+                <td><code th:text="${match.pattern}">.*\.tiktok\.com</code></td>
+                <td>
+                    <span th:if="${match.matchType.name() == 'BlackList'}" class="badge badge-block">Blocked</span>
+                    <span th:if="${match.matchType.name() == 'WhiteList'}" class="badge badge-allow">Allowed</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <section>
+        <h2 th:text="${profile.freezer == null ? 'Add Rule' : 'Request Rule Change'}">Add Rule</h2>
+        <form class="form" th:action="@{/ext/profiles/{id}/rules(id=${profile.id.id()})}" method="post">
+            <label for="pattern">URL pattern</label>
+            <input
+                    id="pattern"
+                    name="pattern"
+                    type="text"
+                    placeholder=".*\.tiktok\.com"
+                    pattern=".*\S.*"
+                    title="Enter a non-empty URL pattern."
+                    required>
+
+            <label for="matchType">Rule type</label>
+            <select id="matchType" name="matchType">
+                <option th:each="type : ${matchTypes}" th:value="${type}" th:text="${type.name() == 'BlackList' ? 'Blocked' : 'Allowed'}">Blocked</option>
+            </select>
+
+            <div th:if="${profile.freezer != null}">
+                <label for="reason">Reason</label>
+                <textarea id="reason" name="reason" rows="3" placeholder="Why should this change?"></textarea>
+            </div>
+
+            <button class="button" type="submit" th:text="${profile.freezer == null ? 'Add rule' : 'Send request'}">Add rule</button>
+        </form>
+    </section>
+
+    <form th:if="${profile.freezer == null}" class="danger-form" th:action="@{/ext/profiles/{id}/delete(id=${profile.id.id()})}" method="post">
+        <button class="button button-danger" type="submit">Delete profile</button>
+    </form>
+</body>
+</html>

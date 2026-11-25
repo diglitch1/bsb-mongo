@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BSB - Home')}"></head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Welcome, <span th:text="${user.username.username}">user</span></h1>
+
+    <section>
+        <h2>Pending Requests</h2>
+        <div th:if="${#lists.isEmpty(pendingRequests)}" class="empty-state">
+            No pending requests.
+        </div>
+        <table th:unless="${#lists.isEmpty(pendingRequests)}">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="req : ${pendingRequests}">
+                    <td th:text="${req.sender.username.username}">sender</td>
+                    <td th:text="${req.reason ?: '-'}">reason</td>
+                    <td>
+                        <form class="inline-form" th:action="@{/ext/requests/{id}/approve(id=${req.id})}" method="post">
+                            <button class="button button-small" type="submit">Approve</button>
+                        </form>
+                        <form class="inline-form" th:action="@{/ext/requests/{id}/deny(id=${req.id})}" method="post">
+                            <button class="button button-small button-secondary" type="submit">Deny</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Your Profiles</h2>
+        <div th:if="${profiles.isEmpty()}" class="empty-state">
+            No profiles yet.
+        </div>
+        <div th:unless="${profiles.isEmpty()}">
+            <div th:each="profile : ${profiles}" class="card">
+                <div class="card-header">
+                    <a th:href="@{/ext/profiles/{id}(id=${profile.id.id()})}">
+                        Profile #<span th:text="${profile.id.id()}">1</span>
+                    </a>
+                </div>
+                <div>
+                    <span class="label">Redirect:</span>
+                    <span th:text="${profile.redirect ?: 'not set'}">example.com</span>
+                </div>
+                <div>
+                    <span class="label">Freezer:</span>
+                    <span th:text="${profile.freezer != null ? profile.freezer.username.username : 'none'}">none</span>
+                </div>
+                <div>
+                    <span class="label">Rules:</span>
+                    <span th:text="${#lists.size(profile.matches)}">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BSB - Requests')}"></head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Requests</h1>
+
+    <section>
+        <h2>Received</h2>
+        <div th:if="${#lists.isEmpty(received)}" class="empty-state">
+            No received requests.
+        </div>
+        <table th:unless="${#lists.isEmpty(received)}">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>Request</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="req : ${received}">
+                    <td th:text="${req.sender.username.username}">sender</td>
+                    <td>
+                        <span th:if="${req.editRequest and req.newState != null}">
+                            <span class="badge" th:classappend="${req.newState.matchType.name() == 'BlackList'} ? 'badge-block' : 'badge-allow'" th:text="${req.newState.matchType}">type</span>
+                            <code th:text="${req.newState.patternString}">pattern</code>
+                        </span>
+                        <span th:if="${req.lockSetRequest}">Freezer invitation</span>
+                        <span th:if="${!req.editRequest and !req.lockSetRequest}">-</span>
+                    </td>
+                    <td th:text="${req.reason ?: '-'}">reason</td>
+                    <td>
+                        <span th:if="${req.decision == null}" class="badge badge-pending">Pending</span>
+                        <span th:if="${req.decision != null}" th:text="${req.decision}" th:classappend="${req.decision.name() == 'Accept'} ? 'badge-accept' : 'badge-deny'" class="badge">decided</span>
+                    </td>
+                    <td>
+                        <div th:if="${req.decision == null}">
+                            <form class="inline-form" th:action="@{/ext/requests/{id}/approve(id=${req.id})}" method="post">
+                                <button class="button button-small" type="submit">Approve</button>
+                            </form>
+                            <form class="inline-form" th:action="@{/ext/requests/{id}/deny(id=${req.id})}" method="post">
+                                <button class="button button-small button-secondary" type="submit">Deny</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Sent</h2>
+        <div th:if="${#lists.isEmpty(sent)}" class="empty-state">
+            No sent requests.
+        </div>
+        <table th:unless="${#lists.isEmpty(sent)}">
+            <thead>
+                <tr>
+                    <th>To</th>
+                    <th>Request</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="req : ${sent}">
+                    <td th:text="${req.receiver.username.username}">receiver</td>
+                    <td>
+                        <span th:if="${req.editRequest and req.newState != null}">
+                            <span class="badge" th:classappend="${req.newState.matchType.name() == 'BlackList'} ? 'badge-block' : 'badge-allow'" th:text="${req.newState.matchType}">type</span>
+                            <code th:text="${req.newState.patternString}">pattern</code>
+                        </span>
+                        <span th:if="${req.lockSetRequest}">Freezer invitation</span>
+                        <span th:if="${!req.editRequest and !req.lockSetRequest}">-</span>
+                    </td>
+                    <td th:text="${req.reason ?: '-'}">reason</td>
+                    <td>
+                        <span th:if="${req.decision == null}" class="badge badge-pending">Pending</span>
+                        <span th:if="${req.decision != null}" th:text="${req.decision}" th:classappend="${req.decision.name() == 'Accept'} ? 'badge-accept' : 'badge-deny'" class="badge">decided</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</body>
+</html>

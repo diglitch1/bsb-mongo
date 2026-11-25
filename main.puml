@@ -1,0 +1,117 @@
+@startuml
+
+' USERS & CORE ENTITIES
+entity User <Entity> {
+    username: String <<nn, length=64>>
+    password: Hash <<nn, length=100>>
+}
+
+entity Profile <Entity> {
+    user: User
+    matches: List<Match>
+
+    frozen: Option<SetFreezer>
+    notify: List<User>
+
+    ' Redirect to a Website on match
+    redirect: String
+}
+
+entity SetFreezer <Entity> {
+    user: User
+}
+
+' MATCHES & TYPES
+entity Match <Entity> {
+    regex: WebsiteBlock
+    type: MatchType
+}
+
+enum MatchType <Enum> {
+    blackList
+    whiteList
+}
+
+' LOGGING & UNLOCK
+entity LogEntry <Entity> {
+    url: Url
+    timestamp: Date
+}
+
+
+
+package "Requests" {
+    entity Request <Entity> {
+        sender: User
+        receiver: User
+        reason: Option<String>
+    }
+
+    entity UnlockRequest <Entity> {
+        url: Url
+    }
+
+    entity LockSetRequest <Entity> {
+        requestee: User
+        requested: User
+        set: Profile
+    }
+
+    entity EditRequest <Entity> {
+        new_state: Match
+    }
+}
+
+Request --> LogEntry : leads to
+
+LockSetRequest --|> Request : is a
+EditRequest --|> Request : is a
+UnlockRequest --|> Request : is a
+
+package "Responses" {
+    entity Response {
+        request: Request
+        decision: ResponseDecision
+    }
+
+    enum ResponseDecision <Enum> {
+        accept
+        deny
+    }
+
+    class UnlockResponse <ValueObject> <<(V, ffffbb)>> {
+       TimeLimit: Option<TimeSpan>
+    }
+
+    class LockSetResponse <ValueObject> <<(V, ffffbb)>> {}
+
+    class EditResponse <ValueObject> <<(V, ffffbb)>> {}
+}
+Response --> LogEntry : leads to
+
+LockSetResponse --|> Response : is a
+UnlockResponse --|> Response : is a
+EditResponse --|> Response : is a
+
+UnlockRequest --> UnlockResponse
+LockSetRequest --> LockSetResponse
+EditRequest --> EditResponse
+
+User --> Profile : 1..n has
+
+User --> Request : sends
+Request --> User : is sent to
+
+User --> Response : sends
+Response --> User : is sent to
+
+Profile --> Match : contains
+Profile --> SetFreezer : controlled by
+SetFreezer --> User : is
+
+MatchType <-- Match : is one of
+Match <-- LogEntry : is created by
+
+LockSetRequest --> Profile : locks
+
+@enduml

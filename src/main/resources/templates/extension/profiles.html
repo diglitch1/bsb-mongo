@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BSB - Profiles')}"></head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Profiles for <span th:text="${user.username.username}">user</span></h1>
+
+    <section>
+        <h2>Create Profile</h2>
+        <div th:if="${freezerError != null}" class="error-panel" th:text="${freezerError}"></div>
+        <form class="form" th:action="@{/ext/profiles}" method="post">
+            <label for="redirect">Redirect URL</label>
+            <input id="redirect" name="redirect" type="text" value="https://example.com" required>
+
+            <label for="freezerUsername">Freezer username</label>
+            <input id="freezerUsername" name="freezerUsername" type="text" placeholder="Optional – e.g. parent123" autocomplete="off" autocapitalize="none" spellcheck="false">
+
+            <label for="pattern">Initial URL pattern</label>
+            <input id="pattern" name="pattern" type="text" placeholder=".*tiktok\.com.*">
+
+            <label for="matchType">Rule type</label>
+            <select id="matchType" name="matchType">
+                <option th:each="type : ${matchTypes}" th:value="${type}" th:text="${type.name() == 'BlackList' ? 'Blocked' : 'Allowed'}">Blocked</option>
+            </select>
+
+            <button class="button" type="submit">Create profile</button>
+        </form>
+    </section>
+
+    <div th:if="${profiles.isEmpty()}" class="empty-state">
+        No profiles found.
+    </div>
+
+    <table th:unless="${profiles.isEmpty()}">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Redirect</th>
+                <th>Freezer</th>
+                <th>Rules</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="profile : ${profiles}">
+                <td>
+                    <a th:href="@{/ext/profiles/{id}(id=${profile.id.id()})}">
+                        #<span th:text="${profile.id.id()}">1</span>
+                    </a>
+                </td>
+                <td th:text="${profile.redirect ?: '-'}">example.com</td>
+                <td th:text="${profile.freezer != null ? profile.freezer.username.username : '-'}">-</td>
+                <td th:text="${#lists.size(profile.matches)}">0</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

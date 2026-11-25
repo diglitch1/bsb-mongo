@@ -1,0 +1,215 @@
+:root {
+  color: #1a1a1a;
+  background: #ffffff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 400px;
+  height: 500px;
+  margin: 0;
+}
+
+body {
+  color: #1a1a1a;
+  background: #f8fafc;
+  font-size: 14px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.popup-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.setup-screen {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.setup-form {
+  width: 100%;
+  max-width: 300px;
+}
+
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 26px;
+  text-align: center;
+}
+
+.brand-icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.setup-form h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.setup-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-weight: 600;
+}
+
+.setup-form input {
+  width: 100%;
+  height: 40px;
+  margin-bottom: 16px;
+  padding: 8px 10px;
+  color: #1a1a1a;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.setup-form input:focus {
+  border-color: #2563eb;
+  outline: 2px solid rgba(37, 99, 235, 0.18);
+  outline-offset: 1px;
+}
+
+.setup-form button {
+  width: 100%;
+  height: 40px;
+  color: #ffffff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.setup-form button:hover {
+  background: #1d4ed8;
+}
+
+.setup-form .secondary-button {
+  margin-top: 8px;
+  color: #1a1a1a;
+  background: #e5e7eb;
+}
+
+.setup-form .secondary-button:hover {
+  background: #d1d5db;
+}
+
+.app-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  flex: 0 0 auto;
+  background: #f8fafc;
+  border-bottom: 1px solid #dbe3ef;
+}
+
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  color: #475569;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.tab.active {
+  color: #2563eb;
+  background: #ffffff;
+  border-color: #dbe3ef;
+  position: relative;
+  top: 1px;
+}
+
+
+.user-switch-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  background: #ffffff;
+}
+
+.user-switch-form label {
+  flex: 0 0 auto;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-switch-form input {
+  min-width: 0;
+  height: 28px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.user-switch-form button {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  color: #ffffff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#content-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #ffffff;
+}

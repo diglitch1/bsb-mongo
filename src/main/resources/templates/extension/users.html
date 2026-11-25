@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BSB - Users')}"></head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Users</h1>
+
+    <div class="toolbar">
+        <form class="form compact-form" th:action="@{/ext/users}" method="post">
+            <label for="username">Create user</label>
+            <div class="input-row">
+                <input
+                        id="username"
+                        type="text"
+                        name="username"
+                        placeholder="bsbtest"
+                        pattern="[a-z]([-_]?[a-z0-9]){2,25}"
+                        title="Use 3-26 lowercase letters/numbers, starting with a letter. Dashes and underscores are allowed between characters."
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required>
+                <button class="button" type="submit">Create</button>
+            </div>
+        </form>
+
+        <form class="form compact-form" th:action="@{/ext/users}" method="get">
+            <label for="search">Find user</label>
+            <div class="input-row">
+                <input
+                        id="search"
+                        type="text"
+                        name="search"
+                        th:value="${search}"
+                        placeholder="Search username"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false">
+                <button class="button button-secondary" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${search != null}" class="result-note">
+        Results for <strong th:text="${search}">lara</strong>.
+        <a th:href="@{/ext/users}">Show all</a>
+    </div>
+
+    <details class="user-list" open>
+        <summary>
+            <span th:text="${search == null ? 'Newest users' : 'Matching users'}">Newest users</span>
+            <span class="list-count" th:text="${users.numberOfElements} + ' shown'">10 shown</span>
+        </summary>
+
+        <div th:if="${users.isEmpty()}" class="empty-state">
+            No users found.
+        </div>
+
+        <table th:if="${!users.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Open</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="user : ${users}">
+                    <td>
+                        <span class="user-id" th:text="${user.id}">1</span>
+                    </td>
+                    <td th:text="${user.username.username}">john</td>
+                    <td>
+                        <a
+                                th:href="@{/ext/home(userId=${user.id})}"
+                                data-extension-tab="home"
+                                th:attr="data-user-id=${user.id}">Home</a>
+                        <span class="separator">/</span>
+                        <a
+                                th:href="@{/ext/profiles(userId=${user.id})}"
+                                data-extension-tab="profiles"
+                                th:attr="data-user-id=${user.id}">Profiles</a>
+                        <span class="separator">/</span>
+                        <a
+                                th:href="@{/ext/requests(userId=${user.id})}"
+                                data-extension-tab="requests"
+                                th:attr="data-user-id=${user.id}">Requests</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="list-actions">
+            <a
+                    th:if="${hasMoreUsers && !showAll}"
+                    class="button button-secondary button-small"
+                    th:href="@{/ext/users(search=${search}, showAll=true)}">See more</a>
+            <a
+                    th:if="${showAll}"
+                    class="button button-secondary button-small"
+                    th:href="@{/ext/users(search=${search})}">Show newest 10</a>
+        </div>
+    </details>
+
+    <script>
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("[data-extension-tab]");
+            if (!link || window.parent === window) {
+                return;
+            }
+
+            event.preventDefault();
+            window.parent.postMessage({
+                type: "bsb:navigate",
+                tab: link.dataset.extensionTab,
+                userId: link.dataset.userId
+            }, "*");
+        });
+    </script>
+</body>
+</html>

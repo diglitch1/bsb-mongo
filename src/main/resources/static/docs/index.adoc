@@ -1,0 +1,218 @@
+= BSB - Bullshit Blocker
+:doctype: article
+:toc:
+:sectnums:
+
+== What is this app?
+
+Bullshit Blocker is a browser extension for content filtering. You create profiles as rulesets like `social-media-block` or `18+ block` that contain URL rules defining which sites are blocked or allowed.
+
+You can have multiple profiles active at the same time.
+
+If you want accountability, you can ask someone such as a parent, a friend, or an accountability partner to take control of a profile. Once they accept, they become the freezer and must approve any requests to unblock a site, edit a rule, or hand control back.
+
+When you hit a blocked site, the extension redirects you somewhere else, for example `example.com`, and notifies your freezer.
+
+== Entities
+
+=== User
+
+The person using the app.
+
+----
+username   display name, max 64 chars, must be unique
+password   authentication is handled via OpenID Connect, no password stored directly
+----
+
+A user can:
+
+* own multiple profiles
+* be the freezer of other people's profiles
+* send and receive requests
+
+=== Profile
+
+A named ruleset that controls what a user can visit in their browser. A user can have more than one profile active simultaneously.
+
+----
+user       which user this profile belongs to
+matches    the list of URL rules
+freezer    the user currently in control of this profile, or null
+redirect   where to send the user when they hit a blocked site
+----
+
+`freezer` is either `null` or a `User`. If it is null, the profile owner can edit it freely. If it has a freezer, all changes go through that person first as requests.
+
+`redirect` is a URL string. When the browser extension detects a blocked site, instead of just showing a blocked page, it sends the user here.
+
+=== Match
+
+One URL rule inside a profile. Defines a single site pattern as either blocked or allowed.
+
+----
+pattern     a regex pattern as a java.util.regex.Pattern, for example `.*\.tiktok\.com`
+matchType   either BlackList (blocked) or WhiteList (allowed)
+----
+
+Patterns use regex syntax. `.*` means any characters, and dots must be escaped with `\.` to match literally.
+
+Examples:
+
+|===
+| pattern | matchType
+| `.*\.tiktok\.com` | BlackList
+| `.*\.instagram\.com` | BlackList
+| `.*\.khanacademy\.org` | WhiteList
+| `.*\.youtube\.com` | BlackList
+|===
+
+=== MatchType
+
+Two options:
+
+* `BlackList` - this URL pattern is blocked
+* `WhiteList` - this URL pattern is explicitly allowed
+
+=== SetFreezer
+
+The original diagram has `SetFreezer` as a separate entity. In the implementation this is simplified to `Profile.freezer`.
+
+=== LogEntry
+
+A history record. Created whenever a blocked site is accessed and whenever a request or response is made.
+
+----
+url         the site that was visited or requested
+timestamp   when it happened
+----
+
+Both `Request` and `Response` lead to a `LogEntry` being created, so the full history of all requests and decisions is recorded.
+
+== Requests
+
+A `Request` is sent from one user to another, asking for something to happen.
+
+=== Request
+
+----
+sender     the user sending the request
+receiver   the user who needs to respond
+reason     optional message, for example `I need this for school`
+----
+
+In code, the base `Request` also has a `profile` field and a `decision` field.
+
+=== LockSetRequest
+
+Will you take control of this profile for me?
+
+When accepted, the receiver becomes the freezer on the profile.
+
+=== UnlockRequest
+
+Can I access this blocked site?
+
+When accepted, the site is unblocked for the duration in `UnlockResponse.timeLimit`. If the time limit is null, the unblock is permanent.
+
+=== EditRequest
+
+Can I add, edit, or delete a URL rule?
+
+When accepted, the match in the profile is updated to the requested state.
+
+== Responses
+
+A `Response` is what the freezer, or the profile owner if no freezer exists, sends back after receiving a request.
+
+=== Response
+
+----
+request    which request this is responding to
+decision   either accept or deny
+----
+
+=== ResponseDecision
+
+* `accept` - approved, the requested change happens
+* `deny` - rejected, nothing changes
+
+=== UnlockResponse
+
+Response to an `UnlockRequest`.
+
+`timeLimit` controls how long the site stays unblocked. Null means permanent.
+
+=== LockSetResponse
+
+Response to a `LockSetRequest`. No extra fields.
+
+=== EditResponse
+
+Response to an `EditRequest`. No extra fields.
+
+== Data Model
+
+How the entities relate to each other:
+
+----
+User
+  owns 1 or more Profiles
+       each Profile has a list of Matches
+       each Profile has a freezer
+       each Profile has a redirect
+----
+
+== Runtime Flow
+
+What happens at runtime when the extension is active:
+
+----
+Browser detects blocked site
+   user gets redirected to profile.redirect
+   freezer gets notified
+   LogEntry is created
+
+User wants something changed
+   sends a Request
+   LogEntry is created
+   freezer accepts or denies
+   LogEntry is created
+   if accepted the change is applied to the profile
+----
+
+== Building the Project
+
+* Maven: `mvn compile`
+* Docker: `docker compose up --build`
+
+The application is available at `http://localhost:8080`.
+
+== PUML vs Implementation
+
+Things the code does differently from the original diagram:
+
+|===
+| In PUML | In code
+| `Profile.frozen: Option<SetFreezer>` | `Profile.freezer: User`
+| `Profile.notify: List<User>` | dropped, only the freezer gets notified
+| `SetFreezer` entity | not used, replaced by the `freezer` field directly on `Profile`
+| `Match.regex: WebsiteBlock` | `Match.pattern: Pattern`
+| `Profile.id` | uses `@EmbeddedId ProfileId`
+| `Request` base | code adds `profile` and `decision`
+| `UnlockResponse.TimeLimit` | should be a real duration type, not a JFR annotation
+| `MatchType` enum values | PUML uses lowercase names, code uses `BlackList` and `WhiteList`
+|===
+
+== Example run-through
+
+. Create a user in the app.
+. Create a profile with redirect `https://example.com`.
+. Add a blocked rule like `.*\.tiktok\.com`.
+. Open TikTok in the browser.
+. The extension redirects the page to the redirect target.
+. If the profile has a freezer, later rule changes become requests.
+
+== Notes for the demo
+
+* The extension popup is the normal entry point.
+* The docs source stays in AsciiDoc under `src/main/resources/static/docs/index.adoc`.

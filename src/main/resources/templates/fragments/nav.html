@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<nav th:fragment="nav">
+    <div class="nav-links">
+        <a th:href="@{/ext/home}" class="nav-link">Home</a>
+        <a th:href="@{/ext/profiles}" class="nav-link">Profiles</a>
+        <a th:href="@{/ext/requests}" class="nav-link">
+            Requests
+            <span th:if="${notificationCount > 0}" class="nav-badge" th:text="${notificationCount}">0</span>
+        </a>
+        <a th:href="@{/ext/account}" class="nav-link">Account</a>
+    </div>
+    <form th:action="@{/logout}" method="post" class="nav-logout">
+        <button type="submit" class="nav-link nav-link-logout">Logout</button>
+    </form>
+</nav>
+</html>

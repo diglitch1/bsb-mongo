@@ -1,0 +1,15 @@
+package at.spengergasse.sj2526pos1javaseed.domain.request;
+
+import at.spengergasse.sj2526pos1javaseed.domain.match.Match;
+import jakarta.persistence.Entity;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+public class EditRequest extends Request {
+    private Match newState;
+}

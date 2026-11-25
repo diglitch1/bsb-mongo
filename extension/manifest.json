@@ -1,0 +1,35 @@
+{
+  "manifest_version": 2,
+  "name": "Bullshit Blocker",
+  "version": "0.1.0",
+  "description": "Firefox WebExtension shell for the Bullshit Blocker backend.",
+  "icons": {
+    "48": "icons/bsb_icon.png",
+    "96": "icons/bsb_icon.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bsb@spengergasse.at"
+    }
+  },
+  "browser_action": {
+    "default_title": "Bullshit Blocker",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "48": "icons/bsb_icon.png",
+      "96": "icons/bsb_icon.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation",
+    "http://localhost:8080/*",
+    "<all_urls>"
+  ]
+}

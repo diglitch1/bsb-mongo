@@ -1,0 +1,56 @@
+{
+  "realm": "bsb",
+  "enabled": true,
+  "registrationAllowed": true,
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src *; frame-ancestors *; object-src 'none';",
+    "xFrameOptions": ""
+  },
+  "users": [
+    {
+      "username": "test1",
+      "enabled": true,
+      "email": "test1@example.com",
+      "firstName": "Test",
+      "lastName": "One",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Moin1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "test2",
+      "enabled": true,
+      "email": "test2@example.com",
+      "firstName": "Test",
+      "lastName": "Two",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Moin1234",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "bsb-web",
+      "enabled": true,
+      "secret": "bsb-secret",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:8080"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8080/*"
+      }
+    }
+  ]
+}

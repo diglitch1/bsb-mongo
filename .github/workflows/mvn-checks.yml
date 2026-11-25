@@ -1,0 +1,32 @@
+name: mvn-checks
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  mvn-build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install nix
+      uses: DeterminateSystems/nix-installer-action@main
+
+    - name: Build
+      run: nix develop --command mvn package
+
+  mvn-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install nix
+      uses: DeterminateSystems/nix-installer-action@main
+
+    - name: Lint
+      run: nix develop --command mvn spotless:check
