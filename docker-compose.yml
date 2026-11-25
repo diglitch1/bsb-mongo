@@ -4,12 +4,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-bsb}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bsb}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-bsb}
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SPRING_FLYWAY_ENABLED: "true"
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/bsb
       # ── OIDC ─────────────────────────────────────────────────────────────────
       # Client registration (matches keycloak/realm.json: client bsb-web)
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_OIDC_CLIENT_ID: bsb-web
@@ -62,7 +65,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-bsb}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bsb}
     ports:
-      - "5432:5432"
+      # host port 5433: avoids clashing with a locally installed PostgreSQL
+      - "5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -71,5 +75,18 @@ services:
       timeout: 5s
       retries: 5
 
+  mongo:
+    image: mongo:8
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres-data:
+  mongo-data:
