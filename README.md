@@ -1,3 +1,7 @@
+# DBI project: MongoDB vs. PostgreSQL
+
+See [docs/mongo.md](docs/mongo.md) for the embedded model, the seeder and how to run it.
+
 # Building the Project:
 
 ## Nix

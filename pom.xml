@@ -15,6 +15,8 @@
     <description>sj2526-pos1-java-seed</description>
     <properties>
         <java.version>25</java.version>
+        <!-- 1.21.4+ speaks Docker API >= 1.40, required by Docker 29 -->
+        <testcontainers.version>1.21.4</testcontainers.version>
         <jacoco.coverage.minimum>0.85</jacoco.coverage.minimum>
         <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
         <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
