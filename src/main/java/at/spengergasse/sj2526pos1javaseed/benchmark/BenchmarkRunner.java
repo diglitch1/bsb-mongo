@@ -43,8 +43,8 @@ public class BenchmarkRunner {
     private final MongoTemplate mongo;
     private final TransactionTemplate transactions;
 
-    public BenchmarkRunner(Seeder seeder, EntityManager em, MongoTemplate mongo,
-                           PlatformTransactionManager transactionManager) {
+    public BenchmarkRunner(
+            Seeder seeder, EntityManager em, MongoTemplate mongo, PlatformTransactionManager transactionManager) {
         this.seeder = seeder;
         this.em = em;
         this.mongo = mongo;
@@ -54,16 +54,24 @@ public class BenchmarkRunner {
     public record WriteResult(int users, double sqlMilliseconds, double mongoMilliseconds) {}
 
     /** Items are logical user/profile/request counts, not raw database row counts. */
-    public record Metric(String operation, double sqlMilliseconds, double mongoMilliseconds,
-                         long sqlItems, long mongoItems) {
+    public record Metric(
+            String operation, double sqlMilliseconds, double mongoMilliseconds, long sqlItems, long mongoItems) {
         public String csv(int users, int iteration) {
-            return String.format(Locale.ROOT, "%d,%d,%s,%.3f,%.3f,%d,%d",
-                    users, iteration, operation,
-                    sqlMilliseconds, mongoMilliseconds, sqlItems, mongoItems);
+            return String.format(
+                    Locale.ROOT,
+                    "%d,%d,%s,%.3f,%.3f,%d,%d",
+                    users,
+                    iteration,
+                    operation,
+                    sqlMilliseconds,
+                    mongoMilliseconds,
+                    sqlItems,
+                    mongoItems);
         }
     }
 
     private record Timed<T>(T value, double milliseconds) {}
+
     private record UserDetails(long profiles, long matches, long requests) {}
 
     private static <T> Timed<T> timed(Supplier<T> operation) {
@@ -113,12 +121,12 @@ public class BenchmarkRunner {
         });
         add(result, "WRITE", sqlWrite, mongoWrite);
         // Verify inserts after timing, instead of trusting the requested input size.
-        long sqlUserCount = inSqlTransaction(() -> em.createQuery(
-                "select count(u) from User u", Long.class).getSingleResult());
+        long sqlUserCount = inSqlTransaction(
+                () -> em.createQuery("select count(u) from User u", Long.class).getSingleResult());
         long mongoUserCount = mongo.count(new Query(), UserDocument.class);
         if (sqlUserCount != users || mongoUserCount != users) {
-            throw new IllegalStateException("WRITE verification failed: SQL="
-                    + sqlUserCount + ", Mongo=" + mongoUserCount + ", expected=" + users);
+            throw new IllegalStateException("WRITE verification failed: SQL=" + sqlUserCount + ", Mongo="
+                    + mongoUserCount + ", expected=" + users);
         }
 
         // 2. FIND without filter.
@@ -126,8 +134,8 @@ public class BenchmarkRunner {
         // That difference in retrieved data size must be noted in the report.
         Timed<Long> sqlAll = timed(() -> inSqlTransaction(() -> {
             long count = 0;
-            try (Stream<User> stream = em.createQuery("select u from User u", User.class)
-                    .getResultStream()) {
+            try (Stream<User> stream =
+                    em.createQuery("select u from User u", User.class).getResultStream()) {
                 var iterator = stream.iterator();
                 while (iterator.hasNext()) {
                     User user = iterator.next();
@@ -160,17 +168,16 @@ public class BenchmarkRunner {
         Timed<UserDetails> sqlFiltered = timed(() -> sqlUserDetails(selectedUsername));
         Timed<UserDetails> mongoFiltered = timed(() -> mongoUserDetails(selectedUsername));
         if (!sqlFiltered.value().equals(mongoFiltered.value())) {
-            throw new IllegalStateException("FIND_FILTER returned different data: SQL="
-                    + sqlFiltered.value() + ", Mongo=" + mongoFiltered.value());
+            throw new IllegalStateException("FIND_FILTER returned different data: SQL=" + sqlFiltered.value()
+                    + ", Mongo=" + mongoFiltered.value());
         }
-        result.add(new Metric("FIND_FILTER", sqlFiltered.milliseconds(),
-                mongoFiltered.milliseconds(), 1, 1));
+        result.add(new Metric("FIND_FILTER", sqlFiltered.milliseconds(), mongoFiltered.milliseconds(), 1, 1));
 
         // 4. FIND with filter + projection: usernames starting with "user1".
         Timed<Long> sqlProjected = timed(() -> inSqlTransaction(() -> {
             try (Stream<String> names = em.createQuery(
-                            "select u.username.username from User u "
-                                    + "where u.username.username like :prefix", String.class)
+                            "select u.username.username from User u " + "where u.username.username like :prefix",
+                            String.class)
                     .setParameter("prefix", USERNAME_PREFIX + "%")
                     .getResultStream()) {
                 return names.count();
@@ -189,7 +196,8 @@ public class BenchmarkRunner {
         Timed<List<String>> sqlSorted = timed(() -> inSqlTransaction(() -> em.createQuery(
                         "select u.username.username from User u "
                                 + "where u.username.username like :prefix "
-                                + "order by u.username.username asc", String.class)
+                                + "order by u.username.username asc",
+                        String.class)
                 .setParameter("prefix", USERNAME_PREFIX + "%")
                 .getResultList()));
         Query sorted = Query.query(Criteria.where("username").regex("^" + USERNAME_PREFIX));
@@ -203,32 +211,41 @@ public class BenchmarkRunner {
         if (!sqlSorted.value().equals(mongoSorted.value())) {
             throw new IllegalStateException("Sorted projected usernames differ between SQL and MongoDB");
         }
-        result.add(new Metric("FIND_FILTER_PROJECTION_SORT", sqlSorted.milliseconds(),
-                mongoSorted.milliseconds(), sqlSorted.value().size(), mongoSorted.value().size()));
+        result.add(new Metric(
+                "FIND_FILTER_PROJECTION_SORT",
+                sqlSorted.milliseconds(),
+                mongoSorted.milliseconds(),
+                sqlSorted.value().size(),
+                mongoSorted.value().size()));
 
         // 6. UPDATE with filter: change both redirects in user0's profiles.
-        Timed<Long> sqlFilteredUpdate = timed(() -> inSqlTransaction(() -> (long) em.createQuery(
-                        "update Profile p set p.redirect = :redirect "
+        Timed<Long> sqlFilteredUpdate =
+                timed(() -> inSqlTransaction(() -> (long) em.createQuery("update Profile p set p.redirect = :redirect "
                                 + "where p.user.id in "
                                 + "(select u.id from User u where u.username.username = :username)")
-                .setParameter("redirect", FILTER_REDIRECT)
-                .setParameter("username", selectedUsername)
-                .executeUpdate()));
+                        .setParameter("redirect", FILTER_REDIRECT)
+                        .setParameter("username", selectedUsername)
+                        .executeUpdate()));
         Timed<Long> mongoFilteredUpdate = timed(() -> mongo.updateMulti(
-                Query.query(Criteria.where("username").is(selectedUsername)),
-                new Update().set("profiles.$[].redirect", FILTER_REDIRECT),
-                UserDocument.class).getModifiedCount() * SeedGenerator.PROFILES_PER_USER);
+                                Query.query(Criteria.where("username").is(selectedUsername)),
+                                new Update().set("profiles.$[].redirect", FILTER_REDIRECT),
+                                UserDocument.class)
+                        .getModifiedCount()
+                * SeedGenerator.PROFILES_PER_USER);
         add(result, "UPDATE_FILTER", sqlFilteredUpdate, mongoFilteredUpdate);
         verifyRedirect(selectedUsername, FILTER_REDIRECT);
 
         // 7. UPDATE without filter: change redirects in every profile.
-        Timed<Long> sqlUpdateAll = timed(() -> inSqlTransaction(() -> (long) em.createQuery(
-                        "update Profile p set p.redirect = :redirect")
-                .setParameter("redirect", ALL_REDIRECT)
-                .executeUpdate()));
+        Timed<Long> sqlUpdateAll =
+                timed(() -> inSqlTransaction(() -> (long) em.createQuery("update Profile p set p.redirect = :redirect")
+                        .setParameter("redirect", ALL_REDIRECT)
+                        .executeUpdate()));
         Timed<Long> mongoUpdateAll = timed(() -> mongo.updateMulti(
-                new Query(), new Update().set("profiles.$[].redirect", ALL_REDIRECT),
-                UserDocument.class).getModifiedCount() * SeedGenerator.PROFILES_PER_USER);
+                                new Query(),
+                                new Update().set("profiles.$[].redirect", ALL_REDIRECT),
+                                UserDocument.class)
+                        .getModifiedCount()
+                * SeedGenerator.PROFILES_PER_USER);
         add(result, "UPDATE_ALL", sqlUpdateAll, mongoUpdateAll);
         verifyRedirect(selectedUsername, ALL_REDIRECT);
 
@@ -241,33 +258,42 @@ public class BenchmarkRunner {
                 .flatMap(u -> u.profiles().stream())
                 .filter(p -> p.request() != null)
                 .count();
-        Timed<Long> sqlDeleted = timed(() -> inSqlTransaction(() -> (long) em.createQuery(
-                        "delete from Request r where r.sender.id in "
+        Timed<Long> sqlDeleted =
+                timed(() -> inSqlTransaction(() -> (long) em.createQuery("delete from Request r where r.sender.id in "
                                 + "(select u.id from User u where u.username.username = :username)")
-                .setParameter("username", targetUsername)
-                .executeUpdate()));
+                        .setParameter("username", targetUsername)
+                        .executeUpdate()));
         Timed<Long> mongoDeleted = timed(() -> mongo.updateMulti(
-                Query.query(Criteria.where("username").is(targetUsername)),
-                new Update().pull("profiles.$[].requests", new Document("sender.username", targetUsername)),
-                UserDocument.class).getModifiedCount());
+                        Query.query(Criteria.where("username").is(targetUsername)),
+                        new Update().pull("profiles.$[].requests", new Document("sender.username", targetUsername)),
+                        UserDocument.class)
+                .getModifiedCount());
 
         // MongoDB reports modified user DOCUMENTS, not removed embedded requests.
         // Validate the actual number removed outside the stopwatch.
         long sqlRemaining = inSqlTransaction(() -> em.createQuery(
                         "select count(r) from Request r where r.sender.id in "
-                                + "(select u.id from User u where u.username.username = :username)", Long.class)
+                                + "(select u.id from User u where u.username.username = :username)",
+                        Long.class)
                 .setParameter("username", targetUsername)
                 .getSingleResult());
         long mongoRemaining = mongoUserDetails(targetUsername).requests();
-        if (expectedRequests == 0 || !sqlDeleted.value().equals(expectedRequests)
-                || mongoDeleted.value() != 1L || sqlRemaining != 0L || mongoRemaining != 0L) {
+        if (expectedRequests == 0
+                || !sqlDeleted.value().equals(expectedRequests)
+                || mongoDeleted.value() != 1L
+                || sqlRemaining != 0L
+                || mongoRemaining != 0L) {
             throw new IllegalStateException("DELETE_FILTER failed: expected " + expectedRequests
                     + " requests; SQL deleted " + sqlDeleted.value()
                     + ", Mongo changed docs " + mongoDeleted.value()
                     + ", remaining SQL/Mongo " + sqlRemaining + "/" + mongoRemaining);
         }
-        result.add(new Metric("DELETE_FILTER", sqlDeleted.milliseconds(),
-                mongoDeleted.milliseconds(), expectedRequests, expectedRequests));
+        result.add(new Metric(
+                "DELETE_FILTER",
+                sqlDeleted.milliseconds(),
+                mongoDeleted.milliseconds(),
+                expectedRequests,
+                expectedRequests));
 
         return List.copyOf(result);
     }
@@ -276,12 +302,13 @@ public class BenchmarkRunner {
     private void verifyRedirect(String username, String expected) {
         List<String> sqlValues = inSqlTransaction(() -> em.createQuery(
                         "select p.redirect from Profile p where p.user.id in "
-                                + "(select u.id from User u where u.username.username = :username)", String.class)
+                                + "(select u.id from User u where u.username.username = :username)",
+                        String.class)
                 .setParameter("username", username)
                 .getResultList());
-        UserDocument doc = mongo.findOne(Query.query(Criteria.where("username").is(username)),
-                UserDocument.class);
-        if (doc == null || sqlValues.size() != SeedGenerator.PROFILES_PER_USER
+        UserDocument doc = mongo.findOne(Query.query(Criteria.where("username").is(username)), UserDocument.class);
+        if (doc == null
+                || sqlValues.size() != SeedGenerator.PROFILES_PER_USER
                 || doc.profiles().size() != sqlValues.size()
                 || sqlValues.stream().anyMatch(value -> !expected.equals(value))
                 || doc.profiles().stream().anyMatch(p -> !expected.equals(p.redirect()))) {
@@ -291,8 +318,7 @@ public class BenchmarkRunner {
 
     private UserDetails sqlUserDetails(String username) {
         return inSqlTransaction(() -> {
-            User user = em.createQuery(
-                            "select u from User u where u.username.username = :username", User.class)
+            User user = em.createQuery("select u from User u where u.username.username = :username", User.class)
                     .setParameter("username", username)
                     .getSingleResult();
             long profiles = 0;
@@ -301,8 +327,7 @@ public class BenchmarkRunner {
                 profiles++;
                 matches += profile.getMatches().size();
             }
-            long requests = em.createQuery(
-                            "select count(r) from Request r where r.sender.id = :id", Long.class)
+            long requests = em.createQuery("select count(r) from Request r where r.sender.id = :id", Long.class)
                     .setParameter("id", user.getId())
                     .getSingleResult();
             return new UserDetails(profiles, matches, requests);
@@ -310,8 +335,7 @@ public class BenchmarkRunner {
     }
 
     private UserDetails mongoUserDetails(String username) {
-        UserDocument doc = mongo.findOne(Query.query(Criteria.where("username").is(username)),
-                UserDocument.class);
+        UserDocument doc = mongo.findOne(Query.query(Criteria.where("username").is(username)), UserDocument.class);
         if (doc == null) throw new IllegalStateException("Missing MongoDB user " + username);
         long matches = 0;
         long requests = 0;
@@ -336,13 +360,11 @@ public class BenchmarkRunner {
         return value;
     }
 
-    private static void add(List<Metric> metrics, String operation, Timed<Long> sql,
-                            Timed<Long> mongo) {
+    private static void add(List<Metric> metrics, String operation, Timed<Long> sql, Timed<Long> mongo) {
         if (!sql.value().equals(mongo.value())) {
-            throw new IllegalStateException(operation + " counts differ: SQL="
-                    + sql.value() + " Mongo=" + mongo.value());
+            throw new IllegalStateException(
+                    operation + " counts differ: SQL=" + sql.value() + " Mongo=" + mongo.value());
         }
-        metrics.add(new Metric(operation, sql.milliseconds(), mongo.milliseconds(),
-                sql.value(), mongo.value()));
+        metrics.add(new Metric(operation, sql.milliseconds(), mongo.milliseconds(), sql.value(), mongo.value()));
     }
 }
