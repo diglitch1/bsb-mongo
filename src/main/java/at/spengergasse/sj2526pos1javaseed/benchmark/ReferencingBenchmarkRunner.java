@@ -120,19 +120,13 @@ public class ReferencingBenchmarkRunner {
 
         // 2. FIND without filter:
         // Read all users, profiles and requests in both models.
-        Timed<ModelTotals> embeddedAll =
-                timed(this::readAllEmbedded);
+        Timed<ModelTotals> embeddedAll = timed(this::readAllEmbedded);
 
-        Timed<ModelTotals> referenceAll =
-                timed(this::readAllReferenced);
+        Timed<ModelTotals> referenceAll = timed(this::readAllReferenced);
 
         if (!embeddedAll.value().equals(referenceAll.value())) {
             throw new IllegalStateException(
-                    "FIND_ALL returned different data counts: "
-                            + embeddedAll.value()
-                            + " vs "
-                            + referenceAll.value()
-            );
+                    "FIND_ALL returned different data counts: " + embeddedAll.value() + " vs " + referenceAll.value());
         }
 
         result.add(new Metric(
@@ -140,8 +134,7 @@ public class ReferencingBenchmarkRunner {
                 embeddedAll.milliseconds(),
                 referenceAll.milliseconds(),
                 embeddedAll.value().users(),
-                referenceAll.value().users()
-        ));
+                referenceAll.value().users()));
 
         // 3. FIND with filter: complete data for user0
         String selectedUsername = "user0";
@@ -281,12 +274,7 @@ public class ReferencingBenchmarkRunner {
         return List.copyOf(result);
     }
 
-    private record ModelTotals(
-            long users,
-            long profiles,
-            long matches,
-            long requests
-    ) {}
+    private record ModelTotals(long users, long profiles, long matches, long requests) {}
 
     private ModelTotals readAllEmbedded() {
         long users = 0;
@@ -294,8 +282,7 @@ public class ReferencingBenchmarkRunner {
         long matches = 0;
         long requests = 0;
 
-        try (Stream<UserDocument> stream =
-                     mongo.stream(new Query(), UserDocument.class)) {
+        try (Stream<UserDocument> stream = mongo.stream(new Query(), UserDocument.class)) {
 
             var iterator = stream.iterator();
 
@@ -321,8 +308,7 @@ public class ReferencingBenchmarkRunner {
         long requests = 0;
 
         // Read the users collection.
-        try (Stream<RefUserDocument> stream =
-                     mongo.stream(new Query(), RefUserDocument.class)) {
+        try (Stream<RefUserDocument> stream = mongo.stream(new Query(), RefUserDocument.class)) {
 
             var iterator = stream.iterator();
 
@@ -330,9 +316,7 @@ public class ReferencingBenchmarkRunner {
                 RefUserDocument user = iterator.next();
 
                 if (user.username() == null) {
-                    throw new IllegalStateException(
-                            "Referencing user missing username"
-                    );
+                    throw new IllegalStateException("Referencing user missing username");
                 }
 
                 users++;
@@ -340,8 +324,7 @@ public class ReferencingBenchmarkRunner {
         }
 
         // Read the profiles collection.
-        try (Stream<RefProfileDocument> stream =
-                     mongo.stream(new Query(), RefProfileDocument.class)) {
+        try (Stream<RefProfileDocument> stream = mongo.stream(new Query(), RefProfileDocument.class)) {
 
             var iterator = stream.iterator();
 
@@ -354,8 +337,7 @@ public class ReferencingBenchmarkRunner {
         }
 
         // Read the requests collection.
-        try (Stream<RefRequestDocument> stream =
-                     mongo.stream(new Query(), RefRequestDocument.class)) {
+        try (Stream<RefRequestDocument> stream = mongo.stream(new Query(), RefRequestDocument.class)) {
 
             var iterator = stream.iterator();
 
@@ -363,9 +345,7 @@ public class ReferencingBenchmarkRunner {
                 RefRequestDocument request = iterator.next();
 
                 if (request.profileId() == null) {
-                    throw new IllegalStateException(
-                            "Request missing profile reference"
-                    );
+                    throw new IllegalStateException("Request missing profile reference");
                 }
 
                 requests++;
@@ -374,7 +354,6 @@ public class ReferencingBenchmarkRunner {
 
         return new ModelTotals(users, profiles, matches, requests);
     }
-
 
     private Query queryPrefix(boolean sorted) {
 
