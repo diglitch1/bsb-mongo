@@ -117,43 +117,31 @@ public class ReferencingBenchmarkRunner {
         }
 
         // 2. FIND without filter
-        Timed<Long> embeddedAll = timed(() -> {
-            long count = 0;
 
-            try (Stream<UserDocument> stream = mongo.stream(new Query(), UserDocument.class)) {
+        // 2. FIND without filter:
+        // Read all users, profiles and requests in both models.
+        Timed<ModelTotals> embeddedAll =
+                timed(this::readAllEmbedded);
 
-                var iterator = stream.iterator();
+        Timed<ModelTotals> referenceAll =
+                timed(this::readAllReferenced);
 
-                while (iterator.hasNext()) {
-                    if (iterator.next().username() == null) {
-                        throw new IllegalStateException("Embedded user missing username");
-                    }
-                    count++;
-                }
-            }
+        if (!embeddedAll.value().equals(referenceAll.value())) {
+            throw new IllegalStateException(
+                    "FIND_ALL returned different data counts: "
+                            + embeddedAll.value()
+                            + " vs "
+                            + referenceAll.value()
+            );
+        }
 
-            return count;
-        });
-
-        Timed<Long> referenceAll = timed(() -> {
-            long count = 0;
-
-            try (Stream<RefUserDocument> stream = mongo.stream(new Query(), RefUserDocument.class)) {
-
-                var iterator = stream.iterator();
-
-                while (iterator.hasNext()) {
-                    if (iterator.next().username() == null) {
-                        throw new IllegalStateException("Referencing user missing username");
-                    }
-                    count++;
-                }
-            }
-
-            return count;
-        });
-
-        add(result, "FIND_ALL", embeddedAll, referenceAll);
+        result.add(new Metric(
+                "FIND_ALL",
+                embeddedAll.milliseconds(),
+                referenceAll.milliseconds(),
+                embeddedAll.value().users(),
+                referenceAll.value().users()
+        ));
 
         // 3. FIND with filter: complete data for user0
         String selectedUsername = "user0";
@@ -292,6 +280,101 @@ public class ReferencingBenchmarkRunner {
 
         return List.copyOf(result);
     }
+
+    private record ModelTotals(
+            long users,
+            long profiles,
+            long matches,
+            long requests
+    ) {}
+
+    private ModelTotals readAllEmbedded() {
+        long users = 0;
+        long profiles = 0;
+        long matches = 0;
+        long requests = 0;
+
+        try (Stream<UserDocument> stream =
+                     mongo.stream(new Query(), UserDocument.class)) {
+
+            var iterator = stream.iterator();
+
+            while (iterator.hasNext()) {
+                UserDocument user = iterator.next();
+                users++;
+
+                for (var profile : user.profiles()) {
+                    profiles++;
+                    matches += profile.matches().size();
+                    requests += profile.requests().size();
+                }
+            }
+        }
+
+        return new ModelTotals(users, profiles, matches, requests);
+    }
+
+    private ModelTotals readAllReferenced() {
+        long users = 0;
+        long profiles = 0;
+        long matches = 0;
+        long requests = 0;
+
+        // Read the users collection.
+        try (Stream<RefUserDocument> stream =
+                     mongo.stream(new Query(), RefUserDocument.class)) {
+
+            var iterator = stream.iterator();
+
+            while (iterator.hasNext()) {
+                RefUserDocument user = iterator.next();
+
+                if (user.username() == null) {
+                    throw new IllegalStateException(
+                            "Referencing user missing username"
+                    );
+                }
+
+                users++;
+            }
+        }
+
+        // Read the profiles collection.
+        try (Stream<RefProfileDocument> stream =
+                     mongo.stream(new Query(), RefProfileDocument.class)) {
+
+            var iterator = stream.iterator();
+
+            while (iterator.hasNext()) {
+                RefProfileDocument profile = iterator.next();
+
+                profiles++;
+                matches += profile.matches().size();
+            }
+        }
+
+        // Read the requests collection.
+        try (Stream<RefRequestDocument> stream =
+                     mongo.stream(new Query(), RefRequestDocument.class)) {
+
+            var iterator = stream.iterator();
+
+            while (iterator.hasNext()) {
+                RefRequestDocument request = iterator.next();
+
+                if (request.profileId() == null) {
+                    throw new IllegalStateException(
+                            "Request missing profile reference"
+                    );
+                }
+
+                requests++;
+            }
+        }
+
+        return new ModelTotals(users, profiles, matches, requests);
+    }
+
 
     private Query queryPrefix(boolean sorted) {
 
