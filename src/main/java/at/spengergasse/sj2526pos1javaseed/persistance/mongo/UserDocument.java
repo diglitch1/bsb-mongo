@@ -5,9 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
- * Embedded model: one document per user. Everything the extension needs (profiles, their
- * match rules and requests) is nested inside, so one read replaces the joins over
- * users, profile, profile_matches and request.
+ * Embedded model: one document per user.
+ * Profiles, matches and requests are stored inside the user document.
  */
 @Document("users")
 public record UserDocument(@Id Long id, String username, List<ProfileEmb> profiles) {}
