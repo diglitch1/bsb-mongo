@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -44,12 +45,12 @@ class BenchmarkCrudTest {
     private BenchmarkRunner benchmarkRunner;
 
     @ParameterizedTest(name = "CRUD benchmark with {0} users")
-    @ValueSource(ints = {100, 1_000})
+    @ValueSource(ints = {100, 1000})
     void benchmarkSmallAndMediumDatasets(int users) throws IOException {
         runBenchmarkAndSaveCsv(users, REPETITIONS);
     }
 
-    @Disabled("Manual benchmark only - takes approximately 14 minutes")
+    @Disabled("100,000-user benchmark is run manually, not in CI")
     @Test
     void benchmark100000Users() throws IOException {
         runBenchmarkAndSaveCsv(100_000, 1);
