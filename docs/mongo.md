@@ -100,6 +100,86 @@ seeder.writeMongo(data);
 Test: `SeederTest` checks that both databases contain the same number of users, profiles,
 rules, frozen profiles and requests.
 
+## Index comparison
+
+`IndexBenchmarkRunner` runs three queries on the embedded `users` collection, first **without**
+an index, then again **with** the matching index. Each time is the average of 10 runs.
+`docs examined` comes from MongoDB's `explain()`: how many documents it had to read.
+Without an index that is always all of them (COLLSCAN); with one, only the matches (IXSCAN).
+
+| Query | Index | no index | with index | docs read (no idx -> idx) |
+|---|---|---|---|---|
+| `username = "user50000"` | `username` | 73.1 ms | 2.0 ms | 100,000 -> 1 |
+| request received by one user | `profiles.requests.receiver.username` | 261.0 ms | 1.7 ms | 100,000 -> 1 |
+| `username` starts with `user1`, only `username`, sorted | `username` | 153.8 ms | 34.7 ms | 100,000 -> 11,111 |
+
+(100,000 users; 100 and 1,000 in `docs/benchmarks/index-*.csv`.)
+
+- The second index is a **multikey index**: it reaches into the nested arrays
+  (profiles -> requests), so embedding does not mean "can't be indexed".
+- With 100 users the index barely matters (all documents fit in a few ms anyway). It pays off
+  with size: at 100,000 users it is 37x to 150x faster.
+- The prefix query gains less because 11,111 documents still match and must be returned.
+- PostgreSQL already has an index on `users.username` (the `UNIQUE` constraint from
+  `V1.0.2__UniqueUsername.sql`), which is why its `FIND_FILTER` in the CRUD benchmark was fast.
+- Cost of an index: every insert/update also has to update it, and it uses memory.
+
+## Aggregation
+
+`AggregationBenchmarkRunner` answers two questions with SQL `GROUP BY` and with a MongoDB
+aggregation pipeline, checks that both give the same answer, then times both (average of 10).
+
+**1. How many requests of each type?**
+
+```sql
+select dtype, count(*) from request group by dtype;
+```
+```js
+db.users.aggregate([
+  { $unwind: "$profiles" },
+  { $unwind: "$profiles.requests" },
+  { $group: { _id: "$profiles.requests.type", n: { $sum: 1 } } }
+])
+```
+
+**2. Which 5 users received the most requests?**
+
+```sql
+select u.username, count(*) as n from request r join users u on u.id = r.receiver_id
+group by u.username order by n desc, u.username limit 5;
+```
+```js
+db.users.aggregate([
+  { $unwind: "$profiles" },
+  { $unwind: "$profiles.requests" },
+  { $group: { _id: "$profiles.requests.receiver.username", n: { $sum: 1 } } },
+  { $sort: { n: -1, _id: 1 } },
+  { $limit: 5 }
+])
+```
+
+| Question (100,000 users) | PostgreSQL | MongoDB |
+|---|---|---|
+| requests per type | 37.7 ms | 554.0 ms |
+| top 5 receivers | 178.4 ms | 833.8 ms |
+
+- `$unwind` turns one document with an array into one document per array element: it
+  flattens the nesting, so `$group` can count like `GROUP BY`.
+- PostgreSQL wins here: requests already are rows of one table. MongoDB first has to read
+  all 100,000 user documents and unpack two levels of arrays.
+- Question 2 needs a JOIN in SQL to get the username; MongoDB has it copied into the request
+  (`UserRef`), so no `$lookup` is needed.
+- Rule of thumb: embedded is fast for "give me everything of one user", tables are fast for
+  statistics across all users.
+
+Run (CSVs land in `target/benchmarks/`):
+
+```sh
+./mvnw test -Dtest=IndexAggregationBenchmarkTest          # 100 and 1,000 users
+./mvnw test -Dtest='IndexAggregationBenchmarkTest#large' \
+  -Djunit.jupiter.conditions.deactivate='org.junit.*DisabledCondition'   # 100,000 users, ~3 min
+```
+
 ## Running it
 
 Requirements: Docker, JDK 25 (not newer: Lombok breaks on 27).

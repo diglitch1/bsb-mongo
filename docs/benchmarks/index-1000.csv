@@ -1,0 +1,4 @@
+users,operation,index,no_index_ms,index_ms,no_index_docs_examined,index_docs_examined,results
+1000,FIND_BY_USERNAME,username,2.472,1.724,1000,1,1
+1000,FIND_BY_REQUEST_RECEIVER,profiles.requests.receiver.username,4.253,1.716,1000,1,1
+1000,FIND_PREFIX_PROJECTION_SORT,username,4.832,3.745,1000,111,111
