@@ -1,6 +1,7 @@
 # DBI project: MongoDB vs. PostgreSQL
 
-See [docs/mongo.md](docs/mongo.md) for the embedded model, the seeder and how to run it.
+See [docs/mongo.md](docs/mongo.md) for the embedded model, the seeder and how to run it,
+and [docs/cloud.md](docs/cloud.md) for the local vs. cloud comparison (Neon + MongoDB Atlas).
 
 # Building the Project:
 
