@@ -1,0 +1,3 @@
+users,operation,sql_ms,mongo_ms,result
+1000,REQUESTS_PER_TYPE,1.427,7.464,Edit=988 LockSet=259
+1000,TOP5_REQUEST_RECEIVERS,2.420,10.186,user694=6 user8=6 user352=5 user378=5 user414=5

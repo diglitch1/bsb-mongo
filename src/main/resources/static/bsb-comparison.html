@@ -251,13 +251,65 @@
       if(!configs[mode].sizes.includes(size))size=configs[mode].sizes.includes(1000)?1000:configs[mode].sizes[0];
       dropdown.value=String(size);
     }
-    function fillOperations(rows){
-      const previous=operation;
-      $('operationSelect').replaceChildren();
-      for(const row of rows){const opt=el('option',operationNames[row.name]||row.name);opt.value=row.name;$('operationSelect').append(opt);}
-      operation=rows.some(r=>r.name===previous)?previous:(rows[0]?.name||'');
-      $('operationSelect').value=operation;
+
+    function fillOperations(rows) {
+      const previous = operation;
+
+      operation = rows.some(r => r.name === previous)
+              ? previous
+              : (rows[0]?.name || '');
+
+      // Das bisherige Dropdown ausblenden
+      const dropdown = $('operationSelect');
+      dropdown.style.display = 'none';
+
+      // Container für die Operation-Buttons erstellen
+      let container = $('operationButtons');
+
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'operationButtons';
+        container.style.cssText =
+                'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;';
+        dropdown.after(container);
+      }
+
+      container.replaceChildren();
+
+      if (rows.length === 0) {
+        container.textContent = 'Keine Messdaten verfügbar.';
+        return;
+      }
+
+      // Für jede vorhandene Operation einen Button erstellen
+      for (const row of rows) {
+        const button = document.createElement('button');
+        const active = row.name === operation;
+
+        button.type = 'button';
+        button.textContent = operationNames[row.name] || row.name;
+        button.setAttribute('aria-pressed', String(active));
+
+        button.style.cssText = `
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid #70587C;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: ${active ? '#000000' : '#F9F4F5'};
+      background: ${active ? '#C8B8DB' : '#502F4C'};
+    `;
+
+        button.addEventListener('click', () => {
+          operation = row.name;
+          render();
+        });
+
+        container.appendChild(button);
+      }
     }
+
     function makeCell(value,count){
       const td=el('td');td.append(el('span',fmtMs(value),'cell-main'));
       if(count)td.append(el('span',count===1?'1 Durchlauf':count+' Durchläufe','cell-sub'));
@@ -292,7 +344,10 @@
         const valid=row.values.map((v,i)=>({v,i})).filter(x=>Number.isFinite(x.v));
         const best=valid.length?valid.reduce((a,b)=>b.v<a.v?b:a):null;
         tr.append(el('td',best?labels[best.i]:'–','dim'));
-        const select=()=>{operation=row.name;$('operationSelect').value=operation;renderChart(rows,labels);[...tbody.children].forEach(t=>t.setAttribute('aria-selected',String(t===tr)));};
+        const select = () => {
+          operation = row.name;
+          render();
+        };
         tr.addEventListener('click',select);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
         tbody.append(tr);
       }
