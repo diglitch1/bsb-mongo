@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deni & Divi — Benchmark-Vergleich</title>
+  <style>
+    :root {
+      --black: #000000;
+      --plum: #502F4C;
+      --violet: #70587C;
+      --lilac: #C8B8DB;
+      --paper: #F9F4F5;
+      --bg: #09070b;
+      --panel: #19111d;
+      --panel2: #231829;
+      --muted: rgba(249,244,245,.67);
+      --line: rgba(200,184,219,.20);
+      --input: #110c14;
+      color: var(--paper);
+      background: var(--black);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+    *, *::before, *::after {box-sizing:border-box}
+    body {margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% 0,rgba(112,88,124,.28),transparent 40%),linear-gradient(180deg,#100b12,#000 76%)}
+    a {color:inherit}
+    button,select {font:inherit}
+    button {cursor:pointer}
+    button:focus-visible,select:focus-visible,a:focus-visible {outline:2px solid var(--lilac);outline-offset:3px}
+    .shell {max-width:1370px;margin:0 auto;padding:0 32px 64px}
+    .masthead {display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:86px;border-bottom:1px solid var(--line)}
+    .brand {display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-logo {display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--lilac);color:#000;font-weight:950;letter-spacing:-.08em;font-size:23px}
+    .brand-copy strong {font-size:15px;letter-spacing:.06em;display:block}
+    .brand-copy small {color:var(--muted);font-size:11px;display:block;margin-top:3px}
+    .nav {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .nav a {font-size:13px;font-weight:700;text-decoration:none;padding:11px 15px;border-radius:11px;color:var(--muted)}
+    .nav a:hover,.nav a[aria-current="page"] {background:rgba(200,184,219,.12);color:var(--paper)}
+    .nav a[aria-current="page"] {box-shadow:inset 0 0 0 1px var(--line)}
+    .hero {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:35px;align-items:center;padding:56px 0 43px}
+    .eyebrow {color:var(--lilac);text-transform:uppercase;letter-spacing:.17em;font-size:11px;font-weight:850;margin:0 0 13px}
+    h1 {font-size:clamp(42px,5.6vw,74px);letter-spacing:-.073em;line-height:1.04;margin:0 0 19px}
+    h1 em {color:var(--lilac);font-style:normal}
+    .lead {max-width:670px;color:var(--muted);font-size:15px;line-height:1.85;margin:0}
+    .pills {display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+    .pill {font-size:11px;font-weight:750;color:var(--lilac);border:1px solid var(--line);border-radius:100px;padding:8px 12px;background:#1a1020b0}
+    .people {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;max-width:420px;justify-self:end;width:100%}
+    .people figure {margin:0;background:linear-gradient(140deg,#2c1e31,#502f4c);overflow:hidden;border:1px solid var(--line);border-radius:15px;position:relative;min-height:208px}
+    .people figure img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .people figure:nth-child(3) img {object-fit:contain;padding:7px;background:#c8b8db}
+    .people figcaption {position:absolute;bottom:9px;left:8px;background:#000b;padding:5px 8px;border-radius:6px;color:#fff;font-size:9px;letter-spacing:.04em}
+    .note {display:flex;align-items:start;gap:13px;color:var(--muted);font-size:12px;line-height:1.65;padding:15px 19px;border:1px solid var(--line);border-radius:13px;background:rgba(80,47,76,.23);margin:0 0 25px}
+    .note strong {color:var(--paper)}
+    .note img {width:36px;height:40px;object-fit:contain;flex:0 0 auto}
+    .main-panel {background:linear-gradient(145deg,rgba(80,47,76,.34),rgba(22,15,25,.97) 45%);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 25px 70px #0005}
+    .panel-top {padding:24px 26px;border-bottom:1px solid var(--line)}
+    .panel-top h2 {margin:0 0 7px;font-size:25px;letter-spacing:-.04em}
+    .panel-top p {color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+    .tabs {display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;padding:16px 25px;border-bottom:1px solid var(--line)}
+    .tab {background:rgba(200,184,219,.08);color:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:12px;font-weight:760}
+    .tab:hover {background:rgba(200,184,219,.16)}
+    .tab[aria-selected="true"] {background:var(--lilac);border-color:var(--lilac);color:#000}
+    .controls {display:grid;grid-template-columns:minmax(140px,.7fr) minmax(190px,1.3fr);gap:14px;padding:23px 26px 0}
+    label {display:block;color:var(--lilac);font-size:12px;font-weight:750;margin:0 0 8px}
+    select {width:100%;color:var(--paper);background:var(--input);border:1px solid rgba(200,184,219,.35);border-radius:10px;padding:11px 13px;min-width:0}
+    select option {background:#190f1d}
+    .panel-content {padding:20px 26px 27px}
+    .context {color:var(--muted);font-size:12px;line-height:1.75;margin:0 0 16px}
+    .kpi-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .kpi {background:rgba(200,184,219,.08);border:1px solid var(--line);border-radius:13px;padding:17px}
+    .kpi span {display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+    .kpi strong {display:block;font-size:20px;letter-spacing:-.04em;overflow-wrap:anywhere}
+    .kpi small {display:block;margin-top:4px;color:var(--muted);font-size:10px}
+    .chart-panel {border:1px solid var(--line);border-radius:15px;background:#0e0a11;padding:21px 22px;margin-top:19px}
+    .chart-head {display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:19px}
+    .chart-head h3 {font-size:17px;margin:0;letter-spacing:-.03em}
+    .chart-head span {font-size:11px;color:var(--muted)}
+    .chart-line {display:grid;grid-template-columns:180px minmax(0,1fr) 113px;gap:14px;align-items:center;margin:15px 0}
+    .chart-label {font-size:12px;color:var(--paper);font-weight:700;overflow-wrap:anywhere}
+    .track {background:rgba(200,184,219,.10);height:18px;border-radius:99px;overflow:hidden}
+    .bar {height:100%;border-radius:99px;min-width:2px;transition:width .25s ease}
+    .color-0 {background:#C8B8DB}
+    .color-1 {background:#70587C}
+    .color-2 {background:#a083b3}
+    .color-3 {background:#502F4C;border:1px solid #97769c}
+    .chart-value {font-variant-numeric:tabular-nums;text-align:right;font-size:12px;font-weight:750;white-space:nowrap}
+    .section-label {font-size:17px;letter-spacing:-.025em;margin:28px 0 12px}
+    .tablewrap {overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+    table {width:100%;border-collapse:collapse;font-size:12px;min-width:650px}
+    th {padding:13px 15px;text-align:left;background:#24192a;color:var(--lilac);font-size:11px;white-space:nowrap}
+    td {padding:13px 15px;border-top:1px solid var(--line);vertical-align:top}
+    tbody tr:hover {background:rgba(200,184,219,.06)}
+    tbody tr[aria-selected="true"] {background:rgba(200,184,219,.09)}
+    tr.clickable {cursor:pointer}
+    .cell-main {display:block;font-weight:760;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cell-sub {display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.45}
+    .dim {color:var(--muted)}
+    .sources {padding-top:20px;margin-top:23px;border-top:1px solid var(--line)}
+    .sources h3 {font-size:14px;margin:0 0 7px}
+    .sources p {font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 10px}
+    .links {display:flex;gap:8px;flex-wrap:wrap}
+    .links a {text-decoration:none;font-size:11px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(200,184,219,.06);color:var(--lilac)}
+    .links a:hover {background:rgba(200,184,219,.16)}
+    .status {font-size:12px;line-height:1.65;color:var(--lilac);padding-top:10px}
+    .status.error {color:var(--paper)}
+    .footer {display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:32px;padding-top:22px;font-size:11px;color:var(--muted)}
+    .footer a {color:var(--lilac);text-decoration:none}
+    @media(max-width:950px){.hero {grid-template-columns:1fr;padding:34px 0}.people{justify-self:start;max-width:370px}.people figure{min-height:170px}.nav a{padding:9px 10px}}
+    @media(max-width:660px){.shell{padding:0 14px 45px}.masthead{flex-wrap:wrap;padding:16px 0;gap:13px}.nav{width:100%;justify-content:space-between;gap:0}.nav a{font-size:11px;padding:9px 7px}.hero{gap:20px}.people{max-width:320px}.people figure{min-height:150px}.tabs{padding:13px;gap:6px}.tab{font-size:11px;padding:8px 9px}.panel-top,.panel-content{padding:18px}.controls{padding:17px 18px 0;grid-template-columns:1fr}.kpi-row{gap:7px}.kpi{padding:10px}.kpi strong{font-size:16px}.chart-panel{padding:15px}.chart-line{grid-template-columns:102px minmax(0,1fr) 87px;gap:7px}.chart-label,.chart-value{font-size:10px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <a class="brand" href="/bsb-dashboard.html">
+      <span class="brand-logo">B.</span>
+      <span class="brand-copy"><strong>DENI &amp; DIVI</strong><small>DBI · PostgreSQL / MongoDB</small></span>
+    </a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="/bsb-dashboard.html">Übersicht</a>
+      <a href="/bsb-dashboard.html#crud">MongoDB CRUD</a>
+      <a href="/bsb-benchmark.html">Benchmarks</a>
+      <a href="/bsb-comparison.html" aria-current="page">Vergleich</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Deni &amp; Divi · DBI-Projekt</p>
+        <h1>Benchmark-<br><em>Vergleich</em></h1>
+        <p class="lead">PostgreSQL und MongoDB: lokale Messungen, Cloud, Embedded/Referencing, Indizes, JSON Schema und Aggregationen. Die Daten stammen aus unseren CSV-Dateien.</p>
+        <div class="pills"><span class="pill">100 / 1.000 / 100.000 User</span><span class="pill">PostgreSQL · MongoDB</span><span class="pill">Neon · Atlas</span></div>
+      </div>
+      <div class="people" aria-label="Fotos aus dem Projekt">
+        <figure><img src="/img/keanu-young.png" alt="Keanu" loading="lazy"><figcaption>Keanu</figcaption></figure>
+        <figure><img src="/img/gwilym-coat.png" alt="Gwilym" loading="lazy"><figcaption>Gwilym</figcaption></figure>
+        <figure><img src="/img/maus-glasses.png" alt="Die Maus" loading="lazy"><figcaption>Die Maus</figcaption></figure>
+      </div>
+    </section>
+    <div class="note"><img src="/img/maus.png" alt="Die Maus" loading="lazy"><div><strong>Zu den Messungen:</strong> Bei mehreren Durchläufen zeigen wir den Median. Niedrigere Laufzeiten sind besser. Die Cloud-Vergleiche stammen von Divis Linux-Rechner; die älteren lokalen CRUD-Benchmarks von einem anderen Testlauf. Diese beiden Versuchsreihen werden deshalb nicht vermischt. Alle Werte sind gemessen, nicht geschätzt.</div></div>
+    <section class="main-panel" aria-labelledby="pageTitle">
+      <div class="panel-top"><h2 id="pageTitle">Messungen vergleichen</h2><p>Benchmark auswählen, Datenmenge ändern und Operation anklicken. Die Tabelle und die Balken werden aus den gespeicherten CSVs berechnet.</p></div>
+      <div class="tabs" role="tablist" aria-label="Benchmark-Art">
+        <button type="button" class="tab" role="tab" data-mode="cloud" aria-selected="true">Lokal / Cloud</button>
+        <button type="button" class="tab" role="tab" data-mode="crud" aria-selected="false">SQL / MongoDB</button>
+        <button type="button" class="tab" role="tab" data-mode="referencing" aria-selected="false">Embedded / Referencing</button>
+        <button type="button" class="tab" role="tab" data-mode="index" aria-selected="false">Indizes</button>
+        <button type="button" class="tab" role="tab" data-mode="schema" aria-selected="false">JSON Schema</button>
+        <button type="button" class="tab" role="tab" data-mode="aggregation" aria-selected="false">Aggregation</button>
+      </div>
+      <div class="controls">
+        <div><label for="sizeSelect">Anzahl User</label><select id="sizeSelect" aria-label="Anzahl User auswählen"></select></div>
+        <div><label for="operationSelect">Operation</label><select id="operationSelect" aria-label="Operation auswählen"></select></div>
+      </div>
+      <div class="panel-content">
+        <p id="context" class="context"></p>
+        <div class="kpi-row">
+          <div class="kpi"><span>Vergleich</span><strong id="metricMode">–</strong><small id="metricMethod">Median / Laufzeit</small></div>
+          <div class="kpi"><span>Operationen</span><strong id="metricOps">–</strong><small>gemessene Ergebnisse</small></div>
+          <div class="kpi"><span>Datensätze</span><strong id="metricSize">–</strong><small id="metricRuns">CSV-Daten</small></div>
+        </div>
+        <div class="chart-panel"><div class="chart-head"><h3 id="chartTitle">Laufzeit pro Operation</h3><span>Niedriger ist besser · Millisekunden</span></div><div id="bars" aria-live="polite"></div></div>
+        <h3 class="section-label">Alle Operationen</h3>
+        <div class="tablewrap" id="resultsTable"><table><tbody><tr><td>Messwerte werden geladen …</td></tr></tbody></table></div>
+        <div class="sources"><h3>CSV-Dateien</h3><p id="sourcesText">Die Dateien wurden unverändert aus <code>docs/benchmarks/</code> übernommen und für die Seite unter <code>static/data/benchmarks/</code> kopiert.</p><div id="sourceLinks" class="links"></div><p id="loadStatus" class="status" role="status" aria-live="polite"></p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>Deni &amp; Divi · DBI · PostgreSQL / MongoDB</span><a href="/bsb-dashboard.html">Zur Übersicht</a></footer>
+</div>
+<script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const formatter = new Intl.NumberFormat('de-AT', {maximumFractionDigits:2});
+    const fmt = number => Number.isFinite(number) ? formatter.format(number) : '–';
+    const fmtMs = number => Number.isFinite(number) ? fmt(number)+' ms' : '–';
+    const operationNames = {
+      WRITE:'WRITE', FIND_ALL:'FIND_ALL', FIND_FILTER:'FIND_FILTER',
+      FIND_FILTER_PROJECTION:'FIND_FILTER_PROJECTION', FIND_FILTER_PROJECTION_SORT:'FIND_FILTER_PROJECTION_SORT',
+      UPDATE_FILTER:'UPDATE_FILTER', UPDATE_ALL:'UPDATE_ALL', DELETE_FILTER:'DELETE_FILTER',
+      FIND_BY_USERNAME:'FIND_BY_USERNAME', FIND_RECEIVER_USERNAME:'FIND_RECEIVER_USERNAME',
+      FIND_USER_PREFIX_SORT:'FIND_USER_PREFIX_SORT', REQUESTS_PER_TYPE:'REQUESTS_PER_TYPE',
+      TOP_RECEIVERS:'TOP_RECEIVERS', JSON_SCHEMA_WRITE:'WRITE (JSON Schema)'
+    };
+    const crudOps=['WRITE','FIND_ALL','FIND_FILTER','FIND_FILTER_PROJECTION','FIND_FILTER_PROJECTION_SORT','UPDATE_FILTER','UPDATE_ALL','DELETE_FILTER'];
+    const configs={
+      cloud:{title:'Lokal / Cloud',sizes:[100,1000],files:n=>[`cloud/crud-local-${n}.csv`,`cloud/crud-cloud-${n}.csv`],labels:['PostgreSQL lokal','PostgreSQL Neon','MongoDB lokal','MongoDB Atlas'],desc:'Alle vier Messreihen wurden vom selben Linux-Client aus gestartet. Cloud-Server: Neon und Atlas, Region Frankfurt. Drei Durchläufe pro Operation; dargestellt wird der Median.'},
+      crud:{title:'SQL / MongoDB',sizes:[100,1000,100000],files:n=>[`crud-${n}.csv`],labels:['PostgreSQL','MongoDB'],desc:'Lokaler PostgreSQL- vs. MongoDB-CRUD-Benchmark aus der ursprünglichen Messreihe. Größen 100 und 1.000 mit drei Durchläufen, 100.000 mit einem Durchlauf.'},
+      referencing:{title:'Embedded / Referencing',sizes:[100000],files:n=>[`referencing-${n}.csv`],labels:['Embedded','Referencing'],desc:'Zwei MongoDB-Datenmodelle bei 100.000 Usern. Ein gemessener Durchlauf; die anderen Größen sind in diesem Repository nicht als Referencing-CSV vorhanden.'},
+      index:{title:'Indizes',sizes:[100,1000,100000],files:n=>[`index-${n}.csv`],labels:['Ohne Index','Mit Index'],desc:'MongoDB-Abfragen mit und ohne Index. Neben der Laufzeit ist auch die Zahl der geprüften Dokumente relevant.'},
+      schema:{title:'JSON Schema',sizes:[100,1000,100000],files:n=>[`json-schema-${n}.csv`],labels:['Ohne Validierung','Mit Validierung'],desc:'MongoDB-Schreibvorgänge ohne und mit JSON-Schema-Validierung. Median über die vorhandenen Durchläufe; bei kleinen Datenmengen gibt es Messschwankungen.'},
+      aggregation:{title:'Aggregation',sizes:[100,1000,100000],files:n=>[`aggregation-${n}.csv`],labels:['PostgreSQL','MongoDB'],desc:'Zwei Aggregationsabfragen: Requests pro Typ und die Top-Empfänger. Es handelt sich um einzelne gemessene Zeiten je Datenmenge.'}
+    };
+    const allFiles=[...new Set(Object.values(configs).flatMap(cfg=>cfg.sizes.flatMap(n=>cfg.files(n))))];
+    const cache=new Map();
+    let mode='cloud',size=1000,operation='WRITE';
+    function el(tag,text,cls) {const item=document.createElement(tag);if(text!==undefined)item.textContent=String(text);if(cls)item.className=cls;return item;}
+    function parseCsv(input) {
+      const text=input.replace(/^\uFEFF/,''); let cell='',row=[],quoted=false;const lines=[];
+      for(let i=0;i<text.length;i++){
+        const c=text[i];
+        if(c==='"') { if(quoted && text[i+1]==='"'){cell+='"';i++;} else quoted=!quoted; }
+        else if(c===','&&!quoted){row.push(cell);cell='';}
+        else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))lines.push(row);row=[];cell='';}
+        else cell+=c;
+      }
+      if(quoted)throw new Error('Unvollständige CSV-Anführungszeichen');
+      row.push(cell);if(row.some(v=>v.trim()))lines.push(row);
+      if(!lines.length)return [];
+      const headers=lines[0].map(x=>x.trim());
+      return lines.slice(1).map(cols=>Object.fromEntries(headers.map((h,i)=>[h,cols[i]??''])));
+    }
+    function median(values){
+      const sorted=values.filter(x=>Number.isFinite(x)).sort((a,b)=>a-b); if(!sorted.length)return null;
+      const mid=Math.floor(sorted.length/2);return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+    }
+    function number(x){if(x===undefined||x===null||String(x).trim()==='')return NaN;return Number(x);}
+    function push(map,name,key,val){if(!map.has(name))map.set(name,new Map());const group=map.get(name);if(!group.has(key))group.set(key,[]);const n=number(val);if(Number.isFinite(n))group.get(key).push(n);}
+    function addFromPair(map,rows,firstKey,secondKey,firstColumn,secondColumn){
+      for(const row of rows){const op=row.operation||'JSON_SCHEMA_WRITE';push(map,op,firstKey,row[firstColumn]);push(map,op,secondKey,row[secondColumn]);}
+    }
+    function assemble(){
+      const cfg=configs[mode],files=cfg.files(size),raw=files.map(f=>cache.get(f)||[]),grouped=new Map();
+      const keys=cfg.labels.map((_,i)=>String(i));
+      if(mode==='cloud'){
+        for(let i=0;i<raw.length;i++)for(const r of raw[i]){
+          if((r.status||'ok').toLowerCase()!=='ok')continue;
+          const db=(r.dbms||'').toLowerCase();const ix=db.includes('postgre')?(i===0?0:1):db.includes('mongo')?(i===0?2:3):-1;
+          if(ix>=0)push(grouped,r.operation,keys[ix],r.duration_ms);
+        }
+      } else if(mode==='crud')addFromPair(grouped,raw[0],keys[0],keys[1],'sql_ms','mongo_ms');
+      else if(mode==='referencing')addFromPair(grouped,raw[0],keys[0],keys[1],'embedded_ms','referencing_ms');
+      else if(mode==='index')addFromPair(grouped,raw[0],keys[0],keys[1],'no_index_ms','index_ms');
+      else if(mode==='schema')addFromPair(grouped,raw[0],keys[0],keys[1],'unvalidated_ms','validated_ms');
+      else if(mode==='aggregation')addFromPair(grouped,raw[0],keys[0],keys[1],'sql_ms','mongo_ms');
+      const ordering=(mode==='cloud'||mode==='crud'||mode==='referencing')?crudOps:[];
+      const names=[...grouped.keys()].sort((a,b)=>{
+        const ai=ordering.indexOf(a),bi=ordering.indexOf(b);
+        return ai>=0&&bi>=0?ai-bi:ai>=0?-1:bi>=0?1:a.localeCompare(b);
+      });
+      const rows=names.map(name=>({
+        name,values:keys.map(k=>median(grouped.get(name).get(k)||[])),
+        counts:keys.map(k=>(grouped.get(name).get(k)||[]).length)
+      }));
+      return {cfg,files,rows};
+    }
+    function fillSizes(){
+      const dropdown=$('sizeSelect');dropdown.replaceChildren();
+      for(const s of configs[mode].sizes){const opt=el('option',formatter.format(s));opt.value=s;dropdown.append(opt);}
+      if(!configs[mode].sizes.includes(size))size=configs[mode].sizes.includes(1000)?1000:configs[mode].sizes[0];
+      dropdown.value=String(size);
+    }
+
+    function fillOperations(rows) {
+      const previous = operation;
+
+      operation = rows.some(r => r.name === previous)
+              ? previous
+              : (rows[0]?.name || '');
+
+      // Das bisherige Dropdown ausblenden
+      const dropdown = $('operationSelect');
+      dropdown.style.display = 'none';
+
+      // Container für die Operation-Buttons erstellen
+      let container = $('operationButtons');
+
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'operationButtons';
+        container.style.cssText =
+                'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;';
+        dropdown.after(container);
+      }
+
+      container.replaceChildren();
+
+      if (rows.length === 0) {
+        container.textContent = 'Keine Messdaten verfügbar.';
+        return;
+      }
+
+      // Für jede vorhandene Operation einen Button erstellen
+      for (const row of rows) {
+        const button = document.createElement('button');
+        const active = row.name === operation;
+
+        button.type = 'button';
+        button.textContent = operationNames[row.name] || row.name;
+        button.setAttribute('aria-pressed', String(active));
+
+        button.style.cssText = `
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid #70587C;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: ${active ? '#000000' : '#F9F4F5'};
+      background: ${active ? '#C8B8DB' : '#502F4C'};
+    `;
+
+        button.addEventListener('click', () => {
+          operation = row.name;
+          render();
+        });
+
+        container.appendChild(button);
+      }
+    }
+
+    function makeCell(value,count){
+      const td=el('td');td.append(el('span',fmtMs(value),'cell-main'));
+      if(count)td.append(el('span',count===1?'1 Durchlauf':count+' Durchläufe','cell-sub'));
+      return td;
+    }
+    function renderChart(rows,labels){
+      const target=$('bars');target.replaceChildren();
+      const chosen=rows.find(r=>r.name===operation);
+      $('chartTitle').textContent=chosen?(operationNames[chosen.name]||chosen.name):'Keine Messdaten';
+      if(!chosen){target.append(el('p','Für diese Einstellung liegen keine Werte vor.','context'));return;}
+      const positive=chosen.values.filter(v=>Number.isFinite(v)&&v>=0);
+      const max=Math.max(1,...positive);
+      labels.forEach((name,i)=>{
+        const line=el('div',undefined,'chart-line');
+        line.append(el('span',name,'chart-label'));
+        const track=el('div',undefined,'track');const bar=el('div',undefined,'bar color-'+i);
+        const val=chosen.values[i];bar.style.width=Number.isFinite(val)?Math.max(.5,val/max*100).toFixed(2)+'%':'0%';
+        track.append(bar);line.append(track);line.append(el('span',fmtMs(val),'chart-value'));
+        target.append(line);
+      });
+    }
+    function renderTable(rows,labels){
+      const wrap=$('resultsTable');wrap.replaceChildren();
+      const table=el('table');const thead=el('thead');const header=el('tr');
+      header.append(el('th','Operation'));for(const name of labels)header.append(el('th',name));
+      header.append(el('th','Niedrigster Wert'));thead.append(header);table.append(thead);
+      const tbody=el('tbody');
+      for(const row of rows){
+        const tr=el('tr',undefined,'clickable');tr.tabIndex=0;tr.setAttribute('aria-selected',String(row.name===operation));
+        tr.append(el('td',operationNames[row.name]||row.name));
+        row.values.forEach((v,i)=>tr.append(makeCell(v,row.counts[i])));
+        const valid=row.values.map((v,i)=>({v,i})).filter(x=>Number.isFinite(x.v));
+        const best=valid.length?valid.reduce((a,b)=>b.v<a.v?b:a):null;
+        tr.append(el('td',best?labels[best.i]:'–','dim'));
+        const select = () => {
+          operation = row.name;
+          render();
+        };
+        tr.addEventListener('click',select);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
+        tbody.append(tr);
+      }
+      if(!rows.length){const tr=el('tr');const td=el('td','Keine Messdaten verfügbar.');td.colSpan=labels.length+2;tr.append(td);tbody.append(tr);}
+      table.append(tbody);wrap.append(table);
+    }
+    function render(){
+      const {cfg,files,rows}=assemble();
+      document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.mode===mode)));
+      $('context').textContent=cfg.desc;
+      $('metricMode').textContent=cfg.title;
+      $('metricOps').textContent=String(rows.length);
+      $('metricSize').textContent=formatter.format(size);
+      const samples=[...new Set(rows.flatMap(r=>r.counts.filter(n=>n>0)))].sort((a,b)=>a-b);
+      $('metricRuns').textContent=samples.length?samples.join(' / ')+' Lauf / Läufe je Wert':'Keine Werte';
+      fillOperations(rows);
+      renderChart(rows,cfg.labels);renderTable(rows,cfg.labels);
+      const links=$('sourceLinks');links.replaceChildren();
+      for(const file of files){const a=el('a',file);a.href='/data/benchmarks/'+file;a.target='_blank';a.rel='noopener';links.append(a);}
+      const missing=files.filter(f=>!cache.has(f));
+      $('loadStatus').textContent=missing.length?'Nicht geladen: '+missing.join(', '):'Alle '+files.length+' CSV-Datei(en) für diese Auswahl geladen.';
+      $('loadStatus').className=missing.length?'status error':'status';
+    }
+    async function init(){
+      $('loadStatus').textContent='CSV-Dateien werden geladen …';
+      const results=await Promise.allSettled(allFiles.map(async file=>{
+        const response=await fetch('/data/benchmarks/'+file,{cache:'no-cache'});
+        if(!response.ok)throw Error(file+': HTTP '+response.status);
+        const rows=parseCsv(await response.text());if(!rows.length)throw Error(file+': keine CSV-Zeilen');
+        cache.set(file,rows);
+      }));
+      const errors=results.map((r,i)=>r.status==='rejected'?allFiles[i]:null).filter(Boolean);
+      if(errors.length){$('loadStatus').textContent=errors.length+' CSV-Datei(en) nicht erreichbar. ZIP-Datei vollständig nach src/main/resources/static/ entpacken.';}
+      fillSizes();render();
+    }
+    document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{
+      mode=button.dataset.mode;fillSizes();operation='';render();
+    }));
+    $('sizeSelect').addEventListener('change',()=>{size=Number($('sizeSelect').value);operation='';render();});
+    $('operationSelect').addEventListener('change',()=>{operation=$('operationSelect').value;render();});
+    init().catch(error=>{$('loadStatus').textContent='Fehler beim Einlesen: '+error.message;$('loadStatus').className='status error';});
+  })();
+</script>
+</body>
+</html>
